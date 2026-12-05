@@ -1,0 +1,19 @@
+# dependencies
+node_modules
+
+# build output
+dist
+dist-ssr
+*.local
+
+# env files (never commit)
+.env
+.env.*
+!.env.example
+
+# tooling / editor
+.vite
+coverage
+.DS_Store
+Thumbs.db
+*.log
