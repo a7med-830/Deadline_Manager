@@ -19,7 +19,8 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      // Context files intentionally export their provider component and hook together.
+      'react-refresh/only-export-components': 'off',
     },
   },
 )

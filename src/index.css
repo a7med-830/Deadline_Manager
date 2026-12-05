@@ -11,6 +11,8 @@
   --line: #e8e8e4;
   --accent: #111111;
   --on-accent: #ffffff;
+  --inverse: #111111;
+  --on-inverse: #ffffff;
   --chip: #f4f4f1;
   --urgent: #d9480f;
   --success: #2f9e6b;
@@ -31,6 +33,8 @@
   --line: #272738;
   --accent: #7c6cff;
   --on-accent: #ffffff;
+  --inverse: #7c6cff;
+  --on-inverse: #ffffff;
   --chip: #222232;
   --urgent: #ff6b81;
   --success: #4ade9c;
@@ -51,6 +55,8 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
   --color-chip: var(--chip);
   --color-urgent: var(--urgent);
   --color-success: var(--success);
@@ -104,6 +110,148 @@
   ::selection {
     background: var(--accent);
     color: var(--on-accent);
+  }
+}
+
+@layer components {
+  .card {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 20px;
+  }
+
+  .chip {
+    display: inline-flex;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 9px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .chip-default {
+    background: var(--chip);
+    color: var(--muted);
+  }
+
+  .chip-urgent {
+    background: color-mix(in srgb, var(--urgent) 12%, transparent);
+    color: var(--urgent);
+  }
+
+  .chip-success {
+    background: color-mix(in srgb, var(--success) 14%, transparent);
+    color: var(--success);
+  }
+
+  .chip-outline {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .chip-on-accent {
+    background: color-mix(in srgb, var(--on-accent) 18%, transparent);
+    color: var(--on-accent);
+  }
+
+  .section-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    background: var(--chip);
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .field::placeholder {
+    color: var(--muted);
+  }
+
+  .field:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 20px;
+    background: var(--accent);
+    padding: 0 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--on-accent);
+    transition: opacity 0.15s ease, transform 0.12s ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .btn-primary:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: transparent;
+    padding: 0 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    transition: background-color 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    background: var(--chip);
+  }
+
+  .icon-button {
+    display: inline-flex;
+    height: 36px;
+    width: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--muted);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .icon-button:hover {
+    background: var(--chip);
+    color: var(--ink);
   }
 }
 
