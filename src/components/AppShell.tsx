@@ -6,10 +6,19 @@ import { Avatar } from './Avatar'
 import { Icon, Wordmark, type IconName } from './Icon'
 import { useAuth } from '../context/AuthContext'
 
+// Bottom navigation: the four primary destinations on a phone.
 const NAV: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Today', icon: 'home' },
   { to: '/board', label: 'Board', icon: 'board' },
+  { to: '/courses', label: 'Courses', icon: 'book' },
   { to: '/group', label: 'Group', icon: 'users' },
+]
+
+// Desktop sidebar: the primary destinations plus the secondary screens.
+const SECONDARY_NAV: { to: string; label: string; icon: IconName }[] = [
+  { to: '/schedule', label: 'Schedule', icon: 'calendar' },
+  { to: '/leaderboard', label: 'Leaderboard', icon: 'trophy' },
+  { to: '/settings', label: 'Settings', icon: 'settings' },
 ]
 
 function GroupSwitcher() {
@@ -111,6 +120,24 @@ function Sidebar() {
             key={item.to}
             to={item.to}
             end={item.to === '/'}
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-[14px] font-semibold transition-colors ${
+                isActive ? 'bg-chip text-ink' : 'text-muted hover:bg-chip/60 hover:text-ink'
+              }`
+            }
+          >
+            <Icon name={item.icon} size={19} />
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
+
+      <p className="section-label mt-7 mb-2 px-1 text-[11px] tracking-[1.4px]">More</p>
+      <nav className="space-y-1">
+        {SECONDARY_NAV.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-[14px] font-semibold transition-colors ${
                 isActive ? 'bg-chip text-ink' : 'text-muted hover:bg-chip/60 hover:text-ink'

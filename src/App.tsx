@@ -9,7 +9,13 @@ import { OnboardingPage } from './pages/OnboardingPage'
 import { TodayPage } from './pages/TodayPage'
 import { BoardPage } from './pages/BoardPage'
 import { TaskDetailPage } from './pages/TaskDetailPage'
+import { TaskCommentsPage } from './pages/TaskCommentsPage'
 import { GroupPage } from './pages/GroupPage'
+import { CoursesPage } from './pages/CoursesPage'
+import { CoursePage } from './pages/CoursePage'
+import { SchedulePage } from './pages/SchedulePage'
+import { LeaderboardPage } from './pages/LeaderboardPage'
+import { SettingsPage } from './pages/SettingsPage'
 
 function Splash() {
   return (
@@ -33,7 +39,13 @@ function ShellRoutes() {
           <Route index element={<TodayPage />} />
           <Route path="board" element={<BoardPage />} />
           <Route path="task/:id" element={<TaskDetailPage />} />
+          <Route path="task/:id/comments" element={<TaskCommentsPage />} />
+          <Route path="courses" element={<CoursesPage />} />
+          <Route path="courses/:id" element={<CoursePage />} />
+          <Route path="schedule" element={<SchedulePage />} />
           <Route path="group" element={<GroupPage />} />
+          <Route path="leaderboard" element={<LeaderboardPage />} />
+          <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

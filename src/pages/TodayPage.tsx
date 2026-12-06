@@ -22,6 +22,7 @@ import {
   timeProgress,
 } from '../lib/dates'
 import { firstName } from '../lib/people'
+import { courseFor, formatClassTime, nextClassOccurrence, relativeStart } from '../lib/schedule'
 import { lateTasks, membersWithTasks, progressFor, topLevel } from '../lib/tasks'
 import type { Task } from '../lib/types'
 
@@ -68,7 +69,7 @@ function NextUpCard({ task }: { task: Task }) {
 
 export function TodayPage() {
   const { user } = useAuth()
-  const { tasks, members, activeGroup, myDisplayName } = useWorkspace()
+  const { tasks, members, courses, classes, activeGroup, myDisplayName } = useWorkspace()
   const { openAddTask } = useUi()
 
   const mine = useMemo(
@@ -112,6 +113,10 @@ export function TodayPage() {
   }, [tasks, members])
 
   const memberNames = members.map((member) => member.display_name)
+
+  // eslint-disable-next-line react-hooks/purity -- one snapshot per render is fine for the next-class countdown
+  const nextClass = nextClassOccurrence(classes, Date.now())
+  const nextClassCourse = nextClass ? courseFor(nextClass.classRow, courses) : null
 
   if (!activeGroup) {
     return (
@@ -178,6 +183,34 @@ export function TodayPage() {
               <Stat value={doneThisWeek.length} label="Done this week" />
               <Stat value={formatEstimate(estimateToday)} label="Estimate today" />
             </div>
+
+            {nextClass && (
+              <Link
+                to="/schedule"
+                className="card mt-4 flex items-center gap-3 px-4 py-3 transition-colors hover:bg-chip/40"
+              >
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-chip text-ink">
+                  <Icon name="calendar" size={17} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[10.5px] font-semibold uppercase tracking-[1.4px] text-muted">
+                    {nextClass.inProgress ? 'Happening now' : 'Next class'}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[14px] font-semibold">
+                    {nextClassCourse?.name ?? 'Class'} · {formatClassTime(nextClass.classRow.start_time)}
+                  </span>
+                  <span className="block truncate text-[12px] text-muted">
+                    {[
+                      nextClass.classRow.location,
+                      relativeStart(nextClass.startsAt),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </span>
+                <Icon name="chevron-right" size={16} className="shrink-0 text-muted" />
+              </Link>
+            )}
 
             <div className="mt-7">
               <div className="mb-2 flex items-center justify-between">

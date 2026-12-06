@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useUi } from '../context/UiContext'
 import { Avatar } from '../components/Avatar'
+import { CommentComposer } from '../components/CommentComposer'
+import { CommentRow } from '../components/CommentRow'
 import { CourseChip } from '../components/CourseChip'
 import { EmptyState } from '../components/EmptyState'
 import { Icon } from '../components/Icon'
@@ -10,6 +12,7 @@ import { Progress } from '../components/Progress'
 import { Sheet } from '../components/Sheet'
 import { TaskForm } from '../components/TaskForm'
 import { TaskRow } from '../components/TaskRow'
+import { useTaskComments } from '../hooks/useTaskComments'
 import {
   completedLabel,
   formatDue,
@@ -43,6 +46,11 @@ export function TaskDetailPage() {
   )
   const subtasks = useMemo(() => (task ? subtasksOf(tasks, task.id) : []), [tasks, task])
   const progress = progressFor(subtasks)
+  // Newest two comments as a preview; the thread page shows everything.
+  const { comments, total: commentCount, refresh: refreshComments } = useTaskComments(
+    task?.id ?? null,
+    2,
+  )
 
   function goBack() {
     if (location.key !== 'default') navigate(-1)
@@ -143,7 +151,7 @@ export function TaskDetailPage() {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {task.priority === 'urgent' && <span className="chip chip-urgent">Urgent</span>}
             <span className="chip chip-default">{TYPE_LABEL[task.type]}</span>
-            {task.course.trim() && <CourseChip course={task.course} />}
+            {task.course.trim() && <CourseChip course={task.course} color={task.course_color} />}
             {done && <span className="chip chip-success">Done</span>}
           </div>
         </div>
@@ -279,6 +287,47 @@ export function TaskDetailPage() {
             )}
           </div>
         )}
+
+        <div className="mt-7">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="section-label">
+              Comments
+              {comments.length > 0 && (
+                <span className="ml-2 normal-case tracking-normal text-muted">· {commentCount}</span>
+              )}
+            </p>
+            {comments.length > 0 && (
+              <Link
+                to={`/task/${task.id}/comments`}
+                className="text-[12px] font-semibold text-muted hover:text-ink"
+              >
+                See all
+              </Link>
+            )}
+          </div>
+          {comments.length > 0 && (
+            <div className="card mb-2.5 divide-y divide-line">
+              {[...comments].reverse().map((comment) => (
+                <CommentRow
+                  key={comment.id}
+                  comment={comment}
+                  author={
+                    members.find((member) => member.user_id === comment.author_id)?.display_name ??
+                    null
+                  }
+                  compact
+                />
+              ))}
+            </div>
+          )}
+          <div className="rounded-[20px] bg-chip px-2 py-2">
+            <CommentComposer
+              taskId={task.id}
+              groupId={task.group_id}
+              onSent={() => void refreshComments()}
+            />
+          </div>
+        </div>
       </div>
 
       <Sheet open={editing} onClose={() => setEditing(false)} label="Edit task">
