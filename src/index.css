@@ -15,35 +15,59 @@
   --on-inverse: #ffffff;
   --chip: #f4f4f1;
   --urgent: #d9480f;
+  --on-urgent: #ffffff;
   --success: #2f9e6b;
+  --on-success: #ffffff;
   --avatar-blue: #3d9be9;
   --avatar-orange: #f08a4b;
   --avatar-purple: #8b7cf6;
   --avatar-green: #2f9e6b;
   --avatar-yellow: #e0a800;
   --avatar-grey: #6b7280;
+  --shadow-overlay: 0 16px 40px rgba(0, 0, 0, 0.14);
+  --shadow-frame: 0 18px 60px rgba(0, 0, 0, 0.06);
+  --shadow-sheet: 0 24px 80px rgba(0, 0, 0, 0.28);
+  --shadow-auth: 0 24px 80px rgba(0, 0, 0, 0.10);
+  --shadow-nav: 0 8px 30px rgba(0, 0, 0, 0.10);
+  --shadow-fab: 0 8px 24px rgba(0, 0, 0, 0.18);
+  --scrim: rgba(0, 0, 0, 0.35);
+  --scrim-blur: 2px;
+  --nav-bg: color-mix(in srgb, var(--surface) 95%, transparent);
+  --nav-blur: 8px;
 }
 
 .dark {
-  --bg: #0b0b12;
-  --surface: #12121c;
-  --card: #1b1b29;
-  --ink: #f2f2f8;
-  --muted: #8b8ba3;
-  --line: #272738;
-  --accent: #7c6cff;
-  --on-accent: #ffffff;
-  --inverse: #7c6cff;
-  --on-inverse: #ffffff;
-  --chip: #222232;
-  --urgent: #ff6b81;
-  --success: #4ade9c;
-  --avatar-blue: #3d9be9;
-  --avatar-orange: #f08a4b;
-  --avatar-purple: #8b7cf6;
-  --avatar-green: #2f9e6b;
-  --avatar-yellow: #e0a800;
-  --avatar-grey: #6b7280;
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --card: #101010;
+  --ink: #f5f5f5;
+  --muted: #a3a3a3;
+  --line: #262626;
+  --accent: #f5f5f5;
+  --on-accent: #0a0a0a;
+  --inverse: #f5f5f5;
+  --on-inverse: #0a0a0a;
+  --chip: #161616;
+  --urgent: #ff8a4c;
+  --on-urgent: #0a0a0a;
+  --success: #8fb8a4;
+  --on-success: #0a0a0a;
+  --avatar-blue: #24689f;
+  --avatar-orange: #a85024;
+  --avatar-purple: #6554c0;
+  --avatar-green: #247752;
+  --avatar-yellow: #8a6500;
+  --avatar-grey: #5b6470;
+  --shadow-overlay: 0 0 0 1px #262626, 0 2px 6px #000000;
+  --shadow-frame: 0 0 0 1px #262626, 0 2px 6px #000000;
+  --shadow-sheet: 0 0 0 1px #262626, 0 2px 8px #000000;
+  --shadow-auth: 0 0 0 1px #262626, 0 2px 8px #000000;
+  --shadow-nav: 0 -1px 0 #262626;
+  --shadow-fab: 0 0 0 1px #262626;
+  --scrim: rgba(0, 0, 0, 0.72);
+  --scrim-blur: 0px;
+  --nav-bg: var(--surface);
+  --nav-blur: 0px;
 }
 
 @theme inline {
@@ -59,7 +83,9 @@
   --color-on-inverse: var(--on-inverse);
   --color-chip: var(--chip);
   --color-urgent: var(--urgent);
+  --color-on-urgent: var(--on-urgent);
   --color-success: var(--success);
+  --color-on-success: var(--on-success);
 
   --radius-chip: 12px;
   --radius-card: 20px;

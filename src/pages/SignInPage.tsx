@@ -68,7 +68,7 @@ export function SignInPage() {
 
   return (
     <div className="flex min-h-dvh justify-center bg-bg sm:items-center sm:p-6">
-      <div className="flex min-h-dvh w-full max-w-[440px] flex-col bg-surface px-8 pb-8 pt-12 sm:min-h-[760px] sm:rounded-[34px] sm:border sm:border-line sm:px-9 sm:shadow-[0_24px_80px_rgba(0,0,0,0.10)]">
+      <div className="flex min-h-dvh w-full max-w-[440px] flex-col bg-surface px-8 pb-8 pt-12 sm:min-h-[760px] sm:rounded-[34px] sm:border sm:border-line sm:px-9 sm:shadow-[var(--shadow-auth)]">
         <span className="flex h-14 w-14 items-center justify-center rounded-[17px] bg-inverse text-on-inverse">
           <Icon name="check" size={28} strokeWidth={3} />
         </span>

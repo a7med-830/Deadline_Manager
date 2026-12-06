@@ -51,7 +51,7 @@ export function OnboardingPage() {
 
   return (
     <div className="flex min-h-dvh justify-center bg-bg sm:items-center sm:p-6">
-      <div className="flex min-h-dvh w-full max-w-[480px] flex-col bg-surface px-7 pb-10 pt-8 sm:min-h-0 sm:rounded-[34px] sm:border sm:border-line sm:px-9 sm:py-9 sm:shadow-[0_24px_80px_rgba(0,0,0,0.10)]">
+      <div className="flex min-h-dvh w-full max-w-[480px] flex-col bg-surface px-7 pb-10 pt-8 sm:min-h-0 sm:rounded-[34px] sm:border sm:border-line sm:px-9 sm:py-9 sm:shadow-[var(--shadow-auth)]">
         <div className="flex items-center justify-between">
           <span className="text-[12.5px] font-medium text-muted">Getting started</span>
           <button

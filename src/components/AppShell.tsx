@@ -58,7 +58,7 @@ function GroupSwitcher() {
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div className="absolute inset-x-0 top-full z-20 mt-2 rounded-[16px] border border-line bg-surface p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.14)]">
+          <div className="absolute inset-x-0 top-full z-20 mt-2 rounded-[16px] border border-line bg-surface p-1.5 shadow-[var(--shadow-overlay)]">
             {groups.map((group) => (
               <button
                 key={group.id}
@@ -197,7 +197,7 @@ function BottomNav() {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(14px,env(safe-area-inset-bottom))] lg:hidden">
-      <div className="mx-auto flex max-w-[440px] items-center rounded-[30px] border border-line bg-surface/95 px-2 py-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.10)] backdrop-blur">
+      <div className="mx-auto flex max-w-[440px] items-center rounded-[30px] border border-line bg-[var(--nav-bg)] px-2 py-1.5 shadow-[var(--shadow-nav)] backdrop-blur-[var(--nav-blur)]">
         {NAV.map((item) => (
           <NavLink
             key={item.to}
@@ -231,7 +231,7 @@ function FloatingAdd() {
       type="button"
       onClick={() => openAddTask(null)}
       aria-label="Add task"
-      className="fixed bottom-[92px] right-5 z-30 grid h-14 w-14 place-items-center rounded-full bg-inverse text-on-inverse shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-transform active:scale-95 lg:hidden"
+      className="fixed bottom-[92px] right-5 z-30 grid h-14 w-14 place-items-center rounded-full bg-inverse text-on-inverse shadow-[var(--shadow-fab)] transition-transform active:scale-95 lg:hidden"
     >
       <Icon name="plus" size={24} strokeWidth={2.2} />
     </button>
@@ -248,7 +248,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh bg-bg lg:p-6 xl:p-7">
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-[1480px] bg-surface lg:min-h-[calc(100dvh-48px)] lg:rounded-[26px] lg:border lg:border-line lg:shadow-[0_18px_60px_rgba(0,0,0,0.06)]">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[1480px] bg-surface lg:min-h-[calc(100dvh-48px)] lg:rounded-[26px] lg:border lg:border-line lg:shadow-[var(--shadow-frame)]">
         <Sidebar />
 
         <div className="flex min-w-0 flex-1 flex-col">

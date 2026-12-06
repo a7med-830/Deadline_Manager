@@ -175,7 +175,7 @@ export function FiltersSheet({
                   className={`chip px-3 py-1.5 text-[12px] capitalize ${
                     draft.priorities.includes(option.value)
                       ? option.value === 'urgent'
-                        ? 'bg-urgent text-white'
+                        ? 'bg-urgent text-on-urgent'
                         : 'bg-ink text-surface'
                       : option.value === 'urgent'
                         ? 'chip-urgent'

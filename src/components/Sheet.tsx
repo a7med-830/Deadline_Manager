@@ -36,11 +36,11 @@ export function Sheet({
       aria-label={label}
     >
       <div
-        className="absolute inset-0 bg-black/35 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-[var(--scrim-blur)]"
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="no-scrollbar relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] border border-line bg-surface shadow-[0_24px_80px_rgba(0,0,0,0.28)] sm:max-w-[540px] sm:rounded-[24px]">
+      <div className="no-scrollbar relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] border border-line bg-surface shadow-[var(--shadow-sheet)] sm:max-w-[540px] sm:rounded-[24px]">
         <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-line sm:hidden" />
         {children}
       </div>

@@ -185,7 +185,7 @@ export function LeaderboardPage() {
                 <span
                   className={`grid h-9 w-9 place-items-center rounded-full ${
                     day.done
-                      ? 'bg-success text-white'
+                      ? 'bg-success text-on-success'
                       : 'border border-dashed border-muted/50 text-muted/40'
                   }`}
                   aria-label={`${day.key}: ${day.done ? 'done' : day.future ? 'upcoming' : 'no on-time finish'}`}

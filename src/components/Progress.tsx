@@ -10,9 +10,10 @@ export function Progress({
   className?: string
 }) {
   const value = Math.max(0, Math.min(100, Math.round(percent)))
-  const fill = tone === 'success' ? 'var(--success)' : tone === 'light' ? '#ffffff' : 'var(--ink)'
+  const fill =
+    tone === 'success' ? 'var(--success)' : tone === 'light' ? 'var(--on-inverse)' : 'var(--ink)'
   const track =
-    tone === 'light' ? 'rgba(255, 255, 255, 0.28)' : 'var(--chip)'
+    tone === 'light' ? 'color-mix(in srgb, var(--on-inverse) 28%, transparent)' : 'var(--chip)'
 
   return (
     <div
