@@ -49,7 +49,8 @@ only members of a group can read or change it. Direct writes to `members` and
 
 Points are written by a database trigger: 20 for completion at or before the
 deadline, 0 for late completion. `group_leaderboard` calculates monthly points
-and UTC-day streaks. Reopening a task removes its ledger entry. Deadline edits
+and Cairo-day streaks. Weekly counters use Saturday–Friday in Africa/Cairo.
+Reopening a task removes its ledger entry. Deadline edits
 on an already-completed task cannot create points, and API users cannot backdate
 `completed_at`.
 

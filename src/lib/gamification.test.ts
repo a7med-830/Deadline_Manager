@@ -25,35 +25,55 @@ describe('pointsForCompletion', () => {
 })
 
 describe('streakWeek', () => {
-  it('builds the Sunday–Saturday week and marks only completed days', () => {
-    const now = new Date(2026, 11, 2, 12, 0) // Wednesday, 2 December
-    const week = streakWeek(['2026-11-30', '2026-12-02'], now)
+  it('builds the Saturday–Friday week and marks only completed Cairo days', () => {
+    const week = streakWeek(
+      ['2026-11-30', '2026-12-02'],
+      '2026-12-02T12:00:00.000Z', // Wednesday, 2 December
+    )
 
     expect(week.map((day) => day.key)).toEqual([
+      '2026-11-28',
       '2026-11-29',
       '2026-11-30',
       '2026-12-01',
       '2026-12-02',
       '2026-12-03',
       '2026-12-04',
-      '2026-12-05',
     ])
-    expect(week.map((day) => day.letter).join('')).toBe('SMTWTFS')
-    expect(week.map((day) => day.done)).toEqual([false, true, false, true, false, false, false])
-    expect(week.map((day) => day.future)).toEqual([false, false, false, false, true, true, true])
-    expect(week[3].isToday).toBe(true)
+    expect(week.map((day) => day.letter).join('')).toBe('SSMTWTF')
+    expect(week.map((day) => day.done)).toEqual([false, false, true, false, true, false, false])
+    expect(week.map((day) => day.future)).toEqual([false, false, false, false, false, true, true])
+    expect(week[4].isToday).toBe(true)
   })
 
   it('handles a week crossing a month boundary', () => {
-    const week = streakWeek([], new Date(2026, 11, 6, 9, 0))
-    expect(week[0].key).toBe('2026-12-06')
-    expect(week[6].key).toBe('2026-12-12')
-    expect(week[0].isToday).toBe(true)
-    expect(week.slice(1).every((day) => day.future)).toBe(true)
+    const week = streakWeek([], '2026-12-06T09:00:00.000Z')
+    expect(week[0].key).toBe('2026-12-05')
+    expect(week[6].key).toBe('2026-12-11')
+    expect(week[1].isToday).toBe(true)
+    expect(week.slice(2).every((day) => day.future)).toBe(true)
   })
 
   it('does not mark a future day done even if bad data contains it', () => {
-    const week = streakWeek(['2026-12-05'], new Date(2026, 11, 2, 12, 0))
+    const week = streakWeek(['2026-12-04'], '2026-12-02T12:00:00.000Z')
     expect(week[6].done).toBe(false)
+  })
+
+  it('uses the Cairo day and week around Cairo midnight', () => {
+    // 00:30 on Monday 7 December in Cairo, but still 6 December in UTC.
+    const week = streakWeek(['2026-12-07'], '2026-12-06T22:30:00.000Z')
+
+    expect(week.map((day) => day.key)).toEqual([
+      '2026-12-05',
+      '2026-12-06',
+      '2026-12-07',
+      '2026-12-08',
+      '2026-12-09',
+      '2026-12-10',
+      '2026-12-11',
+    ])
+    expect(week[1]).toMatchObject({ key: '2026-12-06', done: false, isToday: false })
+    expect(week[2]).toMatchObject({ key: '2026-12-07', done: true, isToday: true, future: false })
+    expect(week[2].letter).toBe('M')
   })
 })

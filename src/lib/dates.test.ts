@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   completedLabel,
   formatEstimate,
+  isCompletedThisWeek,
+  isDueThisWeek,
   isDueWithin48h,
   isOverdue,
   isWorkForToday,
@@ -11,7 +13,7 @@ import {
 } from './dates'
 import type { Task } from './types'
 
-const now = new Date(2026, 11, 4, 12, 0, 0).getTime()
+const now = Date.parse('2026-12-04T12:00:00.000Z')
 const hours = (count: number) => count * 60 * 60 * 1000
 
 function task(overrides: Partial<Task> = {}): Task {
@@ -106,18 +108,42 @@ describe('today work', () => {
   })
 })
 
+describe('Cairo week rules', () => {
+  const cairoMidnight = '2026-12-06T22:30:00.000Z' // 00:30 on 7 December in Cairo
+
+  it('counts a Cairo-midnight completion in the week starting Saturday 5 December', () => {
+    const completed = task({ status: 'done', completed_at: cairoMidnight })
+    expect(isCompletedThisWeek(completed, Date.parse(cairoMidnight))).toBe(true)
+    expect(isCompletedThisWeek(completed, Date.parse('2026-12-04T21:59:59.999Z'))).toBe(false)
+    expect(isCompletedThisWeek(task({ completed_at: null }), Date.parse(cairoMidnight))).toBe(false)
+  })
+
+  it('uses Cairo day keys and a Saturday–Friday week for deadlines', () => {
+    expect(isDueThisWeek(task({ deadline: cairoMidnight }), Date.parse(cairoMidnight))).toBe(true)
+    expect(
+      isDueThisWeek(
+        task({ deadline: '2026-12-04T21:59:59.999Z' }), // 23:59 on 4 December in Cairo
+        Date.parse(cairoMidnight),
+      ),
+    ).toBe(false)
+    expect(
+      isDueThisWeek(
+        task({ deadline: '2026-12-04T22:00:00.000Z' }), // Saturday 5 December in Cairo
+        Date.parse('2026-12-04T22:30:00.000Z'),
+      ),
+    ).toBe(true)
+    expect(
+      isDueThisWeek(task({ deadline: cairoMidnight, status: 'done' }), Date.parse(cairoMidnight)),
+    ).toBe(false)
+  })
+})
+
 describe('completion and time labels', () => {
   it('describes early, on-time and late completions', () => {
-    const deadline = new Date(2026, 11, 10, 23, 59).toISOString()
-    expect(completedLabel(new Date(2026, 11, 8, 12, 0).toISOString(), deadline)).toBe(
-      'Done · 2 days early',
-    )
-    expect(completedLabel(new Date(2026, 11, 10, 12, 0).toISOString(), deadline)).toBe(
-      'Done · on time',
-    )
-    expect(completedLabel(new Date(2026, 11, 12, 12, 0).toISOString(), deadline)).toBe(
-      'Done · 2 days late',
-    )
+    const deadline = '2026-12-10T12:00:00.000Z'
+    expect(completedLabel('2026-12-08T12:00:00.000Z', deadline)).toBe('Done · 2 days early')
+    expect(completedLabel('2026-12-10T12:00:00.000Z', deadline)).toBe('Done · on time')
+    expect(completedLabel('2026-12-12T12:00:00.000Z', deadline)).toBe('Done · 2 days late')
     expect(completedLabel(null, deadline)).toBe('Done')
   })
 

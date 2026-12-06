@@ -1,4 +1,4 @@
-import { addDays, format, getDay, isSameDay, startOfDay, startOfWeek } from 'date-fns'
+import { cairoWeekKeys, dayKey, type CairoDateInput } from './timezone'
 
 /** Mirrors private.points_for in Postgres; the ledger remains authoritative. */
 export const ON_TIME_POINTS = 20
@@ -22,22 +22,24 @@ export type StreakWeekDay = {
   isToday: boolean
 }
 
-/** The current Sunday–Saturday week shown on the leaderboard. */
-export function streakWeek(recentDays: readonly string[], now: Date): StreakWeekDay[] {
-  const completed = new Set(recentDays)
-  const start = startOfWeek(now, { weekStartsOn: 0 })
-  const today = startOfDay(now)
+function weekdayLetter(key: string): string {
+  // The key is already a Cairo date; UTC only reads its Gregorian weekday.
+  return 'SMTWTFS'[new Date(`${key}T00:00:00.000Z`).getUTCDay()]
+}
 
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = addDays(start, index)
-    const future = startOfDay(date).getTime() > today.getTime()
-    const key = format(date, 'yyyy-MM-dd')
+/** The current Saturday–Friday Cairo week shown on the leaderboard. */
+export function streakWeek(recentDays: readonly string[], now: CairoDateInput): StreakWeekDay[] {
+  const completed = new Set(recentDays)
+  const today = dayKey(now)
+
+  return cairoWeekKeys(now).map((key) => {
+    const future = key > today
     return {
       key,
-      letter: 'SMTWTFS'[getDay(date)],
+      letter: weekdayLetter(key),
       done: !future && completed.has(key),
       future,
-      isToday: isSameDay(date, now),
+      isToday: key === today,
     }
   })
 }

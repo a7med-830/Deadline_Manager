@@ -6,8 +6,8 @@ import {
   isToday,
   isTomorrow,
   startOfDay,
-  startOfWeek,
 } from 'date-fns'
+import { cairoWeekKeys, dayKey } from './timezone'
 import type { Task } from './types'
 
 export const HOUR_MS = 60 * 60 * 1000
@@ -43,10 +43,7 @@ export function isWorkForToday(task: DeadlineFields, now: number = Date.now()): 
 
 export function isDueThisWeek(task: DeadlineFields, now: number = Date.now()): boolean {
   if (isComplete(task)) return false
-  const start = startOfWeek(new Date(now), { weekStartsOn: 1 }).getTime()
-  const end = start + 7 * DAY_MS
-  const due = new Date(task.deadline).getTime()
-  return due >= start && due < end
+  return cairoWeekKeys(now).includes(dayKey(task.deadline))
 }
 
 export function isCompletedThisWeek(
@@ -54,10 +51,7 @@ export function isCompletedThisWeek(
   now: number = Date.now(),
 ): boolean {
   if (!task.completed_at) return false
-  const start = startOfWeek(new Date(now), { weekStartsOn: 1 }).getTime()
-  const end = start + 7 * DAY_MS
-  const done = new Date(task.completed_at).getTime()
-  return done >= start && done < end
+  return cairoWeekKeys(now).includes(dayKey(task.completed_at))
 }
 
 export function sortByDeadline<T extends Pick<Task, 'deadline'>>(tasks: T[]): T[] {
