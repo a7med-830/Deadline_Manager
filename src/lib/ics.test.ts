@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCalendar, escapeIcsText, toIcsUtc, type CalendarEvent } from './ics'
+import { buildCalendar, escapeIcsText, foldIcsLine, toIcsUtc, type CalendarEvent } from './ics'
 
 const stamp = '2026-12-06T09:00:00.000Z'
 
@@ -38,7 +38,7 @@ describe('escapeIcsText', () => {
   })
 
   it('folds long lines at 75 octets with a leading space', () => {
-    const folded = escapeIcsText('x'.repeat(200))
+    const folded = foldIcsLine('x'.repeat(200))
     const parts = folded.split('\r\n')
     expect(parts.length).toBeGreaterThan(1)
     expect(parts[0]).toHaveLength(75)
@@ -46,7 +46,7 @@ describe('escapeIcsText', () => {
   })
 
   it('never splits a multi-byte character', () => {
-    const folded = escapeIcsText('م'.repeat(100))
+    const folded = foldIcsLine('م'.repeat(100))
     expect(folded).not.toContain('\uFFFD')
     expect(folded.replace(/\r\n /g, '')).toBe('م'.repeat(100))
   })
@@ -92,6 +92,23 @@ describe('buildCalendar', () => {
     const ics = buildCalendar([event({ description: '  ', url: null })], { stamp })
     expect(ics).not.toContain('DESCRIPTION:')
     expect(ics).not.toContain('URL:')
+  })
+
+  it('keeps every complete generated line within 75 octets', () => {
+    const ics = buildCalendar(
+      [
+        event({
+          title: `SUMMARY prefix: ${'long title '.repeat(20)}`,
+          description: `DESCRIPTION prefix: ${'notes '.repeat(40)}`,
+          url: `https://example.com/${'path/'.repeat(30)}`,
+        }),
+      ],
+      { stamp },
+    )
+    const encoder = new TextEncoder()
+    for (const line of ics.split('\r\n')) {
+      expect(encoder.encode(line).length).toBeLessThanOrEqual(75)
+    }
   })
 
   it('uses CRLF line endings everywhere', () => {

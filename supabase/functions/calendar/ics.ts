@@ -24,20 +24,17 @@ export function toIcsUtc(iso: string): string {
   return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 }
 
-/**
- * RFC 5545 §3.3.11 text escaping, then §3.1 line folding: content lines are
- * limited to 75 octets and continuations start with a single space.
- */
+/** RFC 5545 §3.3.11 text escaping. */
 export function escapeIcsText(value: string): string {
-  const escaped = value
+  return value
     .replace(/\\/g, '\\\\')
     .replace(/;/g, '\\;')
     .replace(/,/g, '\\,')
     .replace(/\r\n|\r|\n/g, '\\n')
-  return foldIcsLine(escaped)
 }
 
-function foldIcsLine(text: string): string {
+/** §3.1 folding is applied to the complete content line, including its name. */
+export function foldIcsLine(text: string): string {
   const encoder = new TextEncoder()
   const lines: string[] = []
   let rest = text
@@ -58,6 +55,10 @@ function foldIcsLine(text: string): string {
   }
   lines.push(rest)
   return lines.join('\r\n ')
+}
+
+function textLine(name: string, value: string): string {
+  return foldIcsLine(`${name}:${escapeIcsText(value)}`)
 }
 
 export type BuildCalendarOptions = {
@@ -86,16 +87,16 @@ export function buildCalendar(
   for (const event of events) {
     const end = new Date(new Date(event.deadline).getTime() + 30 * 60 * 1000)
     lines.push('BEGIN:VEVENT')
-    lines.push(`UID:${escapeIcsText(`${event.uid}@deadlines`)}`)
+    lines.push(textLine('UID', `${event.uid}@deadlines`))
     lines.push(`DTSTAMP:${toIcsUtc(event.createdAt ?? stamp)}`)
     lines.push(`LAST-MODIFIED:${toIcsUtc(event.createdAt ?? stamp)}`)
     lines.push(`DTSTART:${toIcsUtc(event.deadline)}`)
     lines.push(`DTEND:${toIcsUtc(end.toISOString())}`)
-    lines.push(`SUMMARY:${escapeIcsText(event.title)}`)
+    lines.push(textLine('SUMMARY', event.title))
     if (event.description?.trim()) {
-      lines.push(`DESCRIPTION:${escapeIcsText(event.description.trim())}`)
+      lines.push(textLine('DESCRIPTION', event.description.trim()))
     }
-    if (event.url?.trim()) lines.push(`URL:${escapeIcsText(event.url.trim())}`)
+    if (event.url?.trim()) lines.push(textLine('URL', event.url.trim()))
     lines.push('END:VEVENT')
   }
 
