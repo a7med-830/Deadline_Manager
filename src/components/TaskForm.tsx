@@ -6,7 +6,6 @@ import {
   parseEstimate,
   toDateTimeInput,
 } from '../lib/dates'
-import { uniqueCourses } from '../lib/tasks'
 import type { Task, TaskPriority, TaskStatus, TaskType } from '../lib/types'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useAuth } from '../context/AuthContext'
@@ -50,7 +49,7 @@ export function TaskForm({
   onDone: () => void
   onDeleted?: () => void
 }) {
-  const { members, tasks, saveTask, deleteTask } = useWorkspace()
+  const { members, courses, saveTask, deleteTask, ensureCourse } = useWorkspace()
   const { user } = useAuth()
   const editing = Boolean(task)
 
@@ -75,7 +74,7 @@ export function TaskForm({
   const [busy, setBusy] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
-  const courses = useMemo(() => uniqueCourses(tasks), [tasks])
+  const courseNames = useMemo(() => courses.map((item) => item.name), [courses])
   const deadlinePreview = useMemo(() => {
     const parsed = new Date(deadline)
     return Number.isNaN(parsed.getTime()) ? '' : formatDue(parsed.toISOString())
@@ -118,10 +117,11 @@ export function TaskForm({
 
     setBusy(true)
     try {
+      const courseRow = course.trim() ? await ensureCourse(course) : null
       await saveTask(
         {
           title: cleanTitle,
-          course: course.trim().slice(0, 40),
+          course_id: courseRow?.id ?? null,
           deadline: due.toISOString(),
           type,
           status,
@@ -200,7 +200,7 @@ export function TaskForm({
         <div>
           <span className="section-label mb-2 block">Course</span>
           <div className="flex flex-wrap items-center gap-2">
-            {courses.map((item) => (
+            {courseNames.map((item) => (
               <button
                 key={item}
                 type="button"
@@ -215,7 +215,7 @@ export function TaskForm({
                 {item}
               </button>
             ))}
-            {course && !courses.includes(course) && (
+            {course && !courseNames.includes(course) && (
               <span className="chip bg-ink px-3 py-1.5 text-[12px] text-surface">{course}</span>
             )}
             <button

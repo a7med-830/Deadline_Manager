@@ -49,7 +49,7 @@ export function TaskRow({
           </span>
         </span>
         {!hideCourse && task.course.trim() && (
-          <CourseChip course={task.course} className="shrink-0" />
+          <CourseChip course={task.course} color={task.course_color} className="shrink-0" />
         )}
       </Link>
     </div>

@@ -11,7 +11,19 @@ import {
 import { supabase } from '../lib/supabase'
 import { errorMessage } from '../lib/errors'
 import { sortByDeadline } from '../lib/dates'
-import { toTask, type Group, type Member, type Task, type TaskInput, type TaskStatus } from '../lib/types'
+import { nextCourseColor } from '../lib/courses'
+import {
+  toTask,
+  type ClassInput,
+  type ClassRow,
+  type Course,
+  type CourseInput,
+  type Group,
+  type Member,
+  type Task,
+  type TaskInput,
+  type TaskStatus,
+} from '../lib/types'
 import { useAuth } from './AuthContext'
 
 const ACTIVE_GROUP_KEY = 'deadlines.active-group'
@@ -24,6 +36,8 @@ type WorkspaceContextValue = {
   memberships: Member[]
   members: Member[]
   tasks: Task[]
+  courses: Course[]
+  classes: ClassRow[]
   activeGroup: Group | null
   activeGroupId: string | null
   myDisplayName: string
@@ -40,6 +54,11 @@ type WorkspaceContextValue = {
   saveTask: (input: TaskInput, taskId?: string) => Promise<Task>
   deleteTask: (taskId: string) => Promise<void>
   setTaskStatus: (taskId: string, status: TaskStatus) => Promise<void>
+  ensureCourse: (name: string) => Promise<Course | null>
+  saveCourse: (input: CourseInput, courseId?: string) => Promise<Course>
+  deleteCourse: (courseId: string) => Promise<void>
+  saveClass: (input: ClassInput, classId?: string) => Promise<ClassRow>
+  deleteClass: (classId: string) => Promise<void>
   skipOnboarding: () => void
   openOnboarding: () => void
 }
@@ -68,6 +87,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [memberships, setMemberships] = useState<Member[]>([])
   const [members, setMembers] = useState<Member[]>([])
   const [tasks, setTasks] = useState<Task[]>([])
+  const [courses, setCourses] = useState<Course[]>([])
+  const [classes, setClasses] = useState<ClassRow[]>([])
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [dataLoading, setDataLoading] = useState(false)
@@ -83,6 +104,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       setMemberships([])
       setMembers([])
       setTasks([])
+      setCourses([])
+      setClasses([])
       setActiveGroupId(null)
       setLoading(false)
       setDataLoading(false)
@@ -140,13 +163,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       if (!activeGroupId) {
         setMembers([])
         setTasks([])
+        setCourses([])
+        setClasses([])
         return
       }
 
       if (!silent) setDataLoading(true)
 
       try {
-        const [membersResult, tasksResult] = await Promise.all([
+        const [membersResult, tasksResult, coursesResult, classesResult] = await Promise.all([
           supabase
             .from('members')
             .select('*')
@@ -154,14 +179,29 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
             .order('display_name', { ascending: true }),
           supabase
             .from('tasks')
-            .select('*')
+            .select('*, courses(name, color)')
             .eq('group_id', activeGroupId)
             .order('deadline', { ascending: true }),
+          supabase
+            .from('courses')
+            .select('*')
+            .eq('group_id', activeGroupId)
+            .order('name', { ascending: true }),
+          supabase
+            .from('classes')
+            .select('*')
+            .eq('group_id', activeGroupId)
+            .order('day', { ascending: true })
+            .order('start_time', { ascending: true }),
         ])
         if (membersResult.error) throw membersResult.error
         if (tasksResult.error) throw tasksResult.error
+        if (coursesResult.error) throw coursesResult.error
+        if (classesResult.error) throw classesResult.error
         setMembers(membersResult.data ?? [])
         setTasks((tasksResult.data ?? []).map(toTask))
+        setCourses(coursesResult.data ?? [])
+        setClasses(classesResult.data ?? [])
         setError(null)
       } catch (cause) {
         setError(errorMessage(cause))
@@ -194,12 +234,21 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       )
       .on(
         'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'members',
-          filter: `group_id=eq.${activeGroupId}`,
+        { event: '*', schema: 'public', table: 'members', filter: `group_id=eq.${activeGroupId}` },
+        () => {
+          void refreshActive(true)
         },
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'courses', filter: `group_id=eq.${activeGroupId}` },
+        () => {
+          void refreshActive(true)
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'classes', filter: `group_id=eq.${activeGroupId}` },
         () => {
           void refreshActive(true)
         },
@@ -267,8 +316,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
       const payload = { ...input, group_id: activeGroupId }
       const query = taskId
-        ? supabase.from('tasks').update(payload).eq('id', taskId).select('*').single()
-        : supabase.from('tasks').insert(payload).select('*').single()
+        ? supabase
+            .from('tasks')
+            .update(payload)
+            .eq('id', taskId)
+            .select('*, courses(name, color)')
+            .single()
+        : supabase
+            .from('tasks')
+            .insert(payload)
+            .select('*, courses(name, color)')
+            .single()
 
       const { data, error: saveError } = await query
       if (saveError) throw saveError
@@ -317,6 +375,119 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const ensureCourse = useCallback(
+    async (name: string) => {
+      if (!activeGroupId) throw new Error('Choose a group first.')
+      const clean = name.trim().slice(0, 60)
+      if (!clean) return null
+
+      const existing = courses.find(
+        (course) => course.name.trim().toLowerCase() === clean.toLowerCase(),
+      )
+      if (existing) return existing
+
+      const { data, error: insertError } = await supabase
+        .from('courses')
+        .insert({
+          group_id: activeGroupId,
+          name: clean,
+          color: nextCourseColor(courses.length),
+        })
+        .select('*')
+        .single()
+
+      if (insertError) throw insertError
+      if (!data) throw new Error('The course was not created.')
+
+      setCourses((current) =>
+        [...current, data].sort((a, b) => a.name.localeCompare(b.name)),
+      )
+      return data
+    },
+    [activeGroupId, courses],
+  )
+
+  const saveCourse = useCallback(
+    async (input: CourseInput, courseId?: string) => {
+      if (!activeGroupId) throw new Error('Choose a group first.')
+
+      const query = courseId
+        ? supabase
+            .from('courses')
+            .update({ name: input.name, color: input.color })
+            .eq('id', courseId)
+            .select('*')
+            .single()
+        : supabase
+            .from('courses')
+            .insert({ ...input, group_id: activeGroupId })
+            .select('*')
+            .single()
+
+      const { data, error: saveError } = await query
+      if (saveError) throw saveError
+      if (!data) throw new Error('The course was not saved.')
+
+      setCourses((current) => {
+        const next = courseId
+          ? current.map((course) => (course.id === data.id ? data : course))
+          : [...current, data]
+        return next.sort((a, b) => a.name.localeCompare(b.name))
+      })
+      if (courseId) await refreshActive(true)
+      return data
+    },
+    [activeGroupId, refreshActive],
+  )
+
+  const deleteCourse = useCallback(
+    async (courseId: string) => {
+      const { error: deleteError } = await supabase
+        .from('courses')
+        .delete()
+        .eq('id', courseId)
+      if (deleteError) throw deleteError
+      setCourses((current) => current.filter((course) => course.id !== courseId))
+      await refreshActive(true)
+    },
+    [refreshActive],
+  )
+
+  const saveClass = useCallback(
+    async (input: ClassInput, classId?: string) => {
+      if (!activeGroupId) throw new Error('Choose a group first.')
+
+      const query = classId
+        ? supabase.from('classes').update(input).eq('id', classId).select('*').single()
+        : supabase
+            .from('classes')
+            .insert({ ...input, group_id: activeGroupId })
+            .select('*')
+            .single()
+
+      const { data, error: saveError } = await query
+      if (saveError) throw saveError
+      if (!data) throw new Error('The class was not saved.')
+
+      setClasses((current) => {
+        const next = classId
+          ? current.map((item) => (item.id === data.id ? data : item))
+          : [...current, data]
+        return next.sort(
+          (a, b) => a.day - b.day || a.start_time.localeCompare(b.start_time),
+        )
+      })
+      return data
+    },
+    [activeGroupId],
+  )
+
+  const deleteClass = useCallback(async (classId: string) => {
+    const { error: deleteError } = await supabase.from('classes').delete().eq('id', classId)
+    if (deleteError) throw deleteError
+    setClasses((current) => current.filter((item) => item.id !== classId))
+  }, [])
+
   const skipOnboarding = useCallback(() => {
     localStorage.setItem(skipKey, '1')
     setSkipped(true)
@@ -345,6 +516,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       memberships,
       members,
       tasks,
+      courses,
+      classes,
       activeGroup,
       activeGroupId,
       myDisplayName,
@@ -361,6 +534,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       saveTask,
       deleteTask,
       setTaskStatus,
+      ensureCourse,
+      saveCourse,
+      deleteCourse,
+      saveClass,
+      deleteClass,
       skipOnboarding,
       openOnboarding,
     }),
@@ -369,6 +547,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       memberships,
       members,
       tasks,
+      courses,
+      classes,
       activeGroup,
       activeGroupId,
       myDisplayName,
@@ -385,6 +565,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       saveTask,
       deleteTask,
       setTaskStatus,
+      ensureCourse,
+      saveCourse,
+      deleteCourse,
+      saveClass,
+      deleteClass,
       skipOnboarding,
       openOnboarding,
     ],

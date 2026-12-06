@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { courseColor } from '../lib/people'
+import { courseColorValue } from '../lib/courses'
 import {
   emptyFilters,
   matchesFilters,
@@ -80,7 +80,11 @@ export function FiltersSheet({
                   >
                     <span
                       className="h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: courseColor(course) }}
+                      style={{
+                        backgroundColor: courseColorValue(
+                          tasks.find((task) => task.course === course)?.course_color ?? 'ink',
+                        ),
+                      }}
                     />
                     {course}
                   </button>
