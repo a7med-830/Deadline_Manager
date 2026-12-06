@@ -16,10 +16,11 @@ const CALENDAR_HEADERS = {
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
   'Access-Control-Allow-Origin': '*',
+  'Access-Control-Expose-Headers': 'Content-Disposition',
 }
 
 function emptyResponse(status: number): Response {
-  return new Response(null, { status })
+  return new Response(null, { status, headers: { 'Access-Control-Allow-Origin': '*' } })
 }
 
 Deno.serve(async (request: Request) => {

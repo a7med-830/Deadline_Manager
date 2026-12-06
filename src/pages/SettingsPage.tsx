@@ -67,6 +67,7 @@ export function SettingsPage() {
   const [calendarLoading, setCalendarLoading] = useState(true)
   const [calendarError, setCalendarError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [copyFallback, setCopyFallback] = useState(false)
   const [resetting, setResetting] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [showPoints, setShowPoints] = useState(false)
@@ -102,10 +103,20 @@ export function SettingsPage() {
     if (!feedUrl) return
     try {
       await navigator.clipboard.writeText(feedUrl)
+      setCopyFallback(false)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      setCalendarError('Could not copy the feed link. Try again or use the download button.')
+      // Embedded browsers and some privacy settings deny the Clipboard API.
+      // Keep the action useful by revealing a selectable field instead.
+      setCopyFallback(true)
+      window.requestAnimationFrame(() => {
+        const input = document.getElementById('ics-feed-url')
+        if (input instanceof HTMLInputElement) {
+          input.focus()
+          input.select()
+        }
+      })
     }
   }
 
@@ -120,6 +131,7 @@ export function SettingsPage() {
     else {
       setToken(data)
       setCopied(false)
+      setCopyFallback(false)
     }
     setResetting(false)
   }
@@ -201,6 +213,23 @@ export function SettingsPage() {
               </button>
             </SettingsRow>
           </div>
+          {copyFallback && feedUrl && (
+            <div className="mt-3">
+              <label htmlFor="ics-feed-url" className="section-label mb-2 block text-[11px] tracking-[1.4px]">
+                Select and copy the feed link
+              </label>
+              <input
+                id="ics-feed-url"
+                className="field font-mono text-[11px]"
+                value={feedUrl}
+                readOnly
+                onFocus={(event) => event.target.select()}
+              />
+              <p className="mt-2 text-[12px] text-muted">
+                Clipboard access was blocked, so the link is selected for manual copying.
+              </p>
+            </div>
+          )}
           <p className="mt-2.5 text-[12px] leading-relaxed text-muted">
             In Google Calendar, choose Other calendars → From URL and paste the feed link. It includes
             only groups you belong to. Keep the link private.

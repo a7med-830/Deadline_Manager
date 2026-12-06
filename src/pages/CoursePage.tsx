@@ -5,7 +5,7 @@ import { useWorkspace } from '../context/WorkspaceContext'
 import { supabase } from '../lib/supabase'
 import { errorMessage } from '../lib/errors'
 import { courseColorValue } from '../lib/courses'
-import { formatDistanceToNowStrict } from 'date-fns'
+import { format, formatDistanceToNowStrict } from 'date-fns'
 import { isOverdue } from '../lib/dates'
 import { classDuration, courseFor, formatClassTime, nextClassOccurrence } from '../lib/schedule'
 import type { CourseLink, CourseNote } from '../lib/types'
@@ -428,21 +428,22 @@ export function CoursePage() {
               to="/schedule"
               className="card flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-chip/40"
             >
+              <span className="w-[72px] shrink-0 text-[13px] font-bold tabular-nums">
+                {format(next.startsAt, 'EEE')}
+                <br />
+                {formatClassTime(next.classRow.start_time)}
+              </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[14px] font-semibold">
-                  {formatClassTime(next.classRow.start_time)} ·{' '}
+                <span className="block truncate text-[14px] font-semibold">
+                  {courseFor(next.classRow, courses)?.name ?? 'Class'}{' '}
                   {next.classRow.kind === 'lecture'
-                    ? 'Lecture'
+                    ? 'lecture'
                     : next.classRow.kind === 'section'
-                      ? 'Section'
-                      : 'Lab'}
+                      ? 'section'
+                      : 'lab'}
                 </span>
-                <span className="mt-0.5 block text-[12.5px] text-muted">
-                  {[
-                    next.classRow.location,
-                    `${classDuration(next.classRow)} min`,
-                    courseFor(next.classRow, courses)?.name,
-                  ]
+                <span className="mt-0.5 block truncate text-[12.5px] text-muted">
+                  {[next.classRow.location, `${classDuration(next.classRow)} min`]
                     .filter(Boolean)
                     .join(' · ')}
                 </span>

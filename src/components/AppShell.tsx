@@ -192,6 +192,9 @@ function Sidebar() {
 }
 
 function BottomNav() {
+  const location = useLocation()
+  const secondaryPaths = ['/schedule', '/leaderboard', '/settings']
+
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(14px,env(safe-area-inset-bottom))] lg:hidden">
       <div className="mx-auto flex max-w-[440px] items-center rounded-[30px] border border-line bg-surface/95 px-2 py-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.10)] backdrop-blur">
@@ -200,11 +203,15 @@ function BottomNav() {
             key={item.to}
             to={item.to}
             end={item.to === '/'}
-            className={({ isActive }) =>
-              `flex h-10 flex-1 items-center justify-center rounded-[22px] text-[13px] font-semibold transition-colors ${
-                isActive ? 'bg-chip text-ink' : 'text-muted hover:text-ink'
+            className={({ isActive }) => {
+              const active =
+                isActive ||
+                (item.to === '/group' &&
+                  secondaryPaths.some((path) => location.pathname.startsWith(path)))
+              return `flex h-10 flex-1 items-center justify-center rounded-[22px] text-[13px] font-semibold transition-colors ${
+                active ? 'bg-chip text-ink' : 'text-muted hover:text-ink'
               }`
-            }
+            }}
           >
             {item.label}
           </NavLink>
