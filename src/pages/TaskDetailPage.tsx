@@ -21,6 +21,7 @@ import {
   isOverdue,
   timeLeftLabel,
 } from '../lib/dates'
+import { ON_TIME_POINTS, pointsForCompletion } from '../lib/gamification'
 import { progressFor, subtasksOf } from '../lib/tasks'
 import type { TaskType } from '../lib/types'
 
@@ -95,6 +96,8 @@ export function TaskDetailPage() {
     ? members.find((member) => member.user_id === task.assignee_id)
     : null
   const canAddSubtask = task.parent_task_id === null && task.type === 'project'
+  const earnedPoints = done ? pointsForCompletion(task.completed_at, task.deadline) : 0
+  const showPointsHint = !done && Boolean(task.assignee_id) && !isOverdue(task)
 
   let linkHost = ''
   if (task.link) {
@@ -153,6 +156,8 @@ export function TaskDetailPage() {
             <span className="chip chip-default">{TYPE_LABEL[task.type]}</span>
             {task.course.trim() && <CourseChip course={task.course} color={task.course_color} />}
             {done && <span className="chip chip-success">Done</span>}
+            {earnedPoints > 0 && <span className="chip chip-success">+{earnedPoints} pts earned</span>}
+            {showPointsHint && <span className="chip chip-default">+{ON_TIME_POINTS} pts on time</span>}
           </div>
         </div>
 

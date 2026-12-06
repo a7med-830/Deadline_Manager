@@ -1,29 +1,16 @@
 /* eslint-disable react-hooks/set-state-in-effect -- the leaderboard is a server RPC */
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { format, getDay } from 'date-fns'
+import { format } from 'date-fns'
 import { useAuth } from '../context/AuthContext'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { Avatar } from '../components/Avatar'
 import { EmptyState } from '../components/EmptyState'
 import { Icon } from '../components/Icon'
 import { errorMessage } from '../lib/errors'
+import { streakWeek } from '../lib/gamification'
 import { supabase } from '../lib/supabase'
 import type { LeaderboardEntry } from '../lib/types'
-
-/** The last seven days, oldest first, ending today. */
-function lastSevenDays(now: Date): { key: string; letter: string; isToday: boolean }[] {
-  const weekday = getDay(now)
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - index))
-    return {
-      key: format(date, 'yyyy-MM-dd'),
-      // Sunday … Saturday letters; the row walks the last seven days.
-      letter: 'SMTWTFS'[(weekday + index - 6 + 7) % 7],
-      isToday: index === 6,
-    }
-  })
-}
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
@@ -76,9 +63,8 @@ export function LeaderboardPage() {
     if (!loading) void load()
   }, [doneSignature]) // eslint-disable-line react-hooks/exhaustive-deps -- refetch on task changes
 
-  const week = lastSevenDays(new Date())
-  const streakDays = new Set((entries.find((entry) => entry.user_id === user?.id)?.recent_days ?? []).map(String))
   const me = entries.find((entry) => entry.user_id === user?.id) ?? null
+  const week = streakWeek(me?.recent_days?.map(String) ?? [], new Date())
   const rank = entries.findIndex((entry) => entry.user_id === user?.id) + 1
 
   if (!activeGroup) {
@@ -198,11 +184,11 @@ export function LeaderboardPage() {
               <div key={day.key} className="flex flex-col items-center gap-1.5">
                 <span
                   className={`grid h-9 w-9 place-items-center rounded-full ${
-                    streakDays.has(day.key)
+                    day.done
                       ? 'bg-success text-white'
                       : 'border border-dashed border-muted/50 text-muted/40'
                   }`}
-                  aria-label={`${day.key}: ${streakDays.has(day.key) ? 'done' : 'no on-time finish'}`}
+                  aria-label={`${day.key}: ${day.done ? 'done' : day.future ? 'upcoming' : 'no on-time finish'}`}
                 >
                   <Icon name="check" size={15} strokeWidth={3} />
                 </span>

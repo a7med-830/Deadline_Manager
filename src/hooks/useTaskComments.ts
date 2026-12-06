@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect -- comments are loaded from Supabase */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { errorMessage } from '../lib/errors'
 import type { TaskComment } from '../lib/types'
@@ -14,9 +14,11 @@ export function useTaskComments(taskId: string | null, limit?: number) {
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const generation = useRef(0)
 
   const load = useCallback(async () => {
     if (!taskId) return
+    const request = ++generation.current
     const base = supabase
       .from('task_comments')
       .select('*', { count: 'exact' })
@@ -24,8 +26,12 @@ export function useTaskComments(taskId: string | null, limit?: number) {
       .order('created_at', { ascending: limit === undefined })
     const query = limit === undefined ? base : base.limit(limit)
     const { data, count, error: loadError } = await query
+
+    // Ignore responses from an older task or a request superseded by realtime.
+    if (request !== generation.current) return
     if (loadError) {
       setError(errorMessage(loadError))
+      setLoading(false)
       return
     }
     setComments(data ?? [])
@@ -35,9 +41,15 @@ export function useTaskComments(taskId: string | null, limit?: number) {
   }, [taskId, limit])
 
   useEffect(() => {
-    if (!taskId) return
+    generation.current += 1
+    setComments([])
+    setTotal(0)
+    setError(null)
 
-    let active = true
+    if (!taskId) {
+      setLoading(false)
+      return
+    }
     setLoading(true)
 
     const channel = supabase
@@ -51,12 +63,9 @@ export function useTaskComments(taskId: string | null, limit?: number) {
       )
       .subscribe()
 
-    void load().finally(() => {
-      if (!active) return
-    })
-
+    void load()
     return () => {
-      active = false
+      generation.current += 1
       void supabase.removeChannel(channel)
     }
   }, [taskId, limit, load])

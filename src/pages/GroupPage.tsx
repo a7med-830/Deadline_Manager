@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useWorkspace } from '../context/WorkspaceContext'
 import { useAuth } from '../context/AuthContext'
 import { errorMessage } from '../lib/errors'
@@ -205,6 +206,27 @@ export function GroupPage() {
             </div>
           </section>
         )}
+
+        <section className="mt-6 lg:hidden">
+          <p className="section-label mb-2 text-[11px] tracking-[1.4px]">More</p>
+          <div className="card divide-y divide-line">
+            {[
+              { to: '/schedule', label: 'Schedule', icon: 'calendar' as const },
+              { to: '/leaderboard', label: 'Leaderboard', icon: 'trophy' as const },
+              { to: '/settings', label: 'Settings', icon: 'settings' as const },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="flex items-center gap-3 px-4 py-3.5 text-[14px] font-semibold"
+              >
+                <Icon name={item.icon} size={18} className="text-muted" />
+                <span className="flex-1">{item.label}</span>
+                <Icon name="chevron-right" size={16} className="text-muted" />
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <form onSubmit={handleCreate} className="card p-4 sm:p-5">
